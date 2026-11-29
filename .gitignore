@@ -1,0 +1,14 @@
+# Client brand deck (confidential, 89 MB) — kept local only
+*.pdf
+
+# Intermediate image-processing output (re-generated from the sources)
+/_assets_processed/
+/download/
+
+# Local tooling
+/.claude/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini

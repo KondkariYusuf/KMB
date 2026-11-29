@@ -1,0 +1,129 @@
+/*
+ * Kiss My Body — design tokens
+ * Every size step is a power of the golden ratio (φ = 1.618) from a 16px base:
+ *   φ^-1 ≈ 0.618rem · 1rem · φ = 1.618rem · φ² = 2.618rem · φ³ = 4.236rem · φ⁴ = 6.854rem
+ * Half steps (√φ ≈ 1.272) are used only where a full step is too coarse.
+ * Layout splits are 38.2% / 61.8%.
+ */
+:root {
+  --phi: 1.618;
+
+  /* Type scale */
+  --fs-2xs: 0.618rem;   /* 9.9px  — micro labels */
+  --fs-xs: 0.786rem;    /* 12.6px — eyebrows (16 / √φ) */
+  --fs-sm: 0.875rem;    /* 14px   — nav on small screens */
+  --fs-base: 1rem;      /* 16px   — body */
+  --fs-md: 1.618rem;    /* 25.9px */
+  --fs-lg: 2.618rem;    /* 41.9px */
+  --fs-xl: 4.236rem;    /* 67.8px */
+  --fs-2xl: 6.854rem;   /* 109.7px */
+
+  /* Spacing scale (same ratios) */
+  --sp-1: 0.382rem;  /* 6px  */
+  --sp-2: 0.618rem;  /* 10px */
+  --sp-3: 1rem;      /* 16px */
+  --sp-4: 1.618rem;  /* 26px */
+  --sp-5: 2.618rem;  /* 42px */
+  --sp-6: 4.236rem;  /* 68px */
+  --sp-7: 6.854rem;  /* 110px */
+
+  /* Brand colours (from the brand deck) */
+  --kmb-pink: #ff0e97;
+  --kmb-pink-soft: #fe4299;
+  --kmb-blush: #ff97b5;
+  --kmb-cream: #faf9f4;
+  --kmb-ink: #1b1218;
+  --kmb-ink-soft: rgba(27, 18, 24, 0.62);
+  --kmb-line: rgba(27, 18, 24, 0.12);
+
+  /* Per-slide accent, overwritten by the hero */
+  --accent: #ff0e97;
+
+  /* navbar: φ-step top padding + φ³ bar */
+  --nav-pad: 1.618rem;
+  --nav-bar: 4.236rem;
+  --nav-h: calc(var(--nav-pad) + var(--nav-bar));
+  --gutter: clamp(1.25rem, 4.236vw, 4.236rem);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+html,
+body {
+  background: var(--kmb-cream);
+  color: var(--kmb-ink);
+}
+
+body {
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: var(--fs-base);
+  line-height: 1.618;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--kmb-pink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --nav-pad: 0.618rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
