@@ -5,11 +5,9 @@
   transition: background-color 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out);
 }
 
+/* navbar stays fully transparent on scroll (client request) */
 .scrolled {
-  background: rgba(250, 249, 244, 0.72);
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  box-shadow: 0 1px 0 var(--kmb-line);
+  background: transparent;
 }
 
 .nav {

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { forwardRef, useEffect, useMemo, useRef } from "react";
 import type { HeroProduct, Ingredient } from "@/data/products";
+import { heroScroll, smooth } from "@/lib/heroScroll";
 import styles from "./Hero.module.css";
 
 /** Shared, mutable animation state — tweened by GSAP in <Hero/>, read every frame here. */
@@ -120,6 +121,8 @@ const ProductStage = forwardRef<HTMLDivElement, Props>(function ProductStage({ p
       last = now;
       if (!reducedMotion) t += dt;
       const o = orbit.current;
+      // ingredients, lines and glints fade out during the first ~40% of the scroll hand-off
+      const scrollFade = 1 - smooth(0, 0.4, heroScroll.p);
 
       // smoothed pointer parallax
       const pk = 1 - Math.pow(0.004, dt);
@@ -133,7 +136,7 @@ const ProductStage = forwardRef<HTMLDivElement, Props>(function ProductStage({ p
       lineRefs.current.forEach((el) => {
         if (!el) return;
         el.style.transform = ringT;
-        el.style.opacity = String(o.alpha);
+        el.style.opacity = String(o.alpha * scrollFade);
       });
 
       const maxRx = stage.clientWidth * 0.46;
@@ -177,7 +180,7 @@ const ProductStage = forwardRef<HTMLDivElement, Props>(function ProductStage({ p
         const sx = it.flip && it.ingredient?.src ? -scale : scale;
 
         el.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, 0) scale(${sx}, ${scale}) rotate(${rot}deg)`;
-        el.style.opacity = String(o.alpha * clear * ringFade * (it.kind === "glint" ? 0.25 + 0.75 * d01 : (0.55 + 0.45 * d01) * dim));
+        el.style.opacity = String(o.alpha * scrollFade * clear * ringFade * (it.kind === "glint" ? 0.25 + 0.75 * d01 : (0.55 + 0.45 * d01) * dim));
         el.style.zIndex = depth > 0 ? "4" : "1";
         // slightly muted colour so the tube's colour leads
         el.style.filter = isIng ? `saturate(0.9)${blur > 0.05 ? ` blur(${blur.toFixed(2)}px)` : ""}` : "";
@@ -215,6 +218,7 @@ const ProductStage = forwardRef<HTMLDivElement, Props>(function ProductStage({ p
 
       <div
         ref={parallaxRef}
+        data-hero-product=""
         className={styles.productParallax}
         onMouseEnter={() => onHoverChange?.(true)}
         onMouseLeave={() => onHoverChange?.(false)}

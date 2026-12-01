@@ -1,0 +1,822 @@
+/* =========================================================
+   PRODUCT DETAIL — docked tube + actives (61.8%) · details (38.2%)
+   ========================================================= */
+
+/* registered so the section background cross-fades when the scent changes */
+@property --detail-top {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #faf9f4;
+}
+
+@property --detail-mid {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #faf9f4;
+}
+
+.section {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: calc(var(--nav-h) + var(--sp-4)) var(--gutter) var(--sp-6);
+  overflow: hidden;
+  /* continues the hero's colour at the seam, settles into brand cream */
+  background: linear-gradient(
+    180deg,
+    var(--detail-top) 0%,
+    color-mix(in srgb, var(--detail-mid) 55%, var(--kmb-cream)) 38.2%,
+    var(--kmb-cream) 100%
+  );
+  transition:
+    --detail-top 0.9s var(--ease-out),
+    --detail-mid 0.9s var(--ease-out);
+}
+
+.inner {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.618fr 1fr;
+  align-items: center;
+  gap: var(--sp-5);
+}
+
+@media (min-width: 1280px) {
+  .inner {
+    gap: var(--sp-6);
+  }
+}
+
+/* ---------------- Stage ---------------- */
+
+.stage {
+  position: relative;
+  height: calc(100svh - var(--nav-h) - var(--sp-6));
+  min-height: 30rem;
+  --u: 400px; /* tube height, set from JS */
+}
+
+.aura {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  width: calc(var(--u) * 1.236);
+  aspect-ratio: 1;
+  margin: calc(var(--u) * -0.618) 0 0 calc(var(--u) * -0.618);
+  pointer-events: none;
+}
+
+.auraCore,
+.auraSheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.auraCore {
+  background: radial-gradient(
+    circle at 50% 46%,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.6) 18%,
+    color-mix(in srgb, var(--liquid) 85%, transparent) 40%,
+    color-mix(in srgb, var(--liquid) 35%, transparent) 56%,
+    transparent 70.7%
+  );
+  transition: background 0.9s;
+  animation: dBreathe 6.18s ease-in-out infinite;
+}
+
+.auraSheen {
+  inset: 8%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, 0.85) 40deg,
+    color-mix(in srgb, var(--accent) 35%, transparent) 95deg,
+    rgba(255, 255, 255, 0) 150deg,
+    rgba(255, 255, 255, 0.6) 220deg,
+    rgba(190, 215, 255, 0.35) 270deg,
+    rgba(255, 255, 255, 0) 330deg
+  );
+  -webkit-mask: radial-gradient(circle, transparent 64%, #000 66%, #000 67.5%, transparent 70.5%);
+  mask: radial-gradient(circle, transparent 64%, #000 66%, #000 67.5%, transparent 70.5%);
+  opacity: 0.7;
+  animation: dSpin 24s linear infinite;
+}
+
+@keyframes dBreathe {
+  0%,
+  100% {
+    transform: scale(0.97);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+}
+
+@keyframes dSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.orbitLine {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--orx) * 2);
+  height: calc(var(--ory) * 2);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.orbitBack {
+  z-index: 1;
+}
+
+.orbitFront {
+  z-index: 4;
+}
+
+.orbitLine svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.orbitLine path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1px;
+  stroke-opacity: 0.85;
+  vector-effect: non-scaling-stroke;
+}
+
+.orbitBack path {
+  stroke-opacity: 0.45;
+}
+
+/* docked tube — hidden until the flying copy lands */
+.slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  height: var(--u);
+  width: calc(var(--u) * 0.388);
+  margin: calc(var(--u) * -0.5) 0 0 calc(var(--u) * -0.194);
+  visibility: hidden;
+}
+
+.slotFloat {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  animation: dFloat 6.18s ease-in-out infinite;
+}
+
+@keyframes dFloat {
+  0%,
+  100% {
+    transform: translateY(-0.8%);
+  }
+  50% {
+    transform: translateY(0.8%);
+  }
+}
+
+.slotImg {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 22px 26px rgba(60, 20, 50, 0.24));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.slotShadow {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--u) * -0.09);
+  width: 130%;
+  height: calc(var(--u) * 0.06);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(60, 20, 50, 0.26), transparent);
+  filter: blur(4px);
+}
+
+/* ---------------- Nutrient chips ---------------- */
+
+.chips {
+  list-style: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* icon-only glass orbs; name + benefit appear on hover / tap */
+.chip {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.95) 0 10%, transparent 34%),
+    rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(10px) saturate(1.4);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 10px 22px -10px rgba(80, 20, 60, 0.3);
+  opacity: 0;
+  pointer-events: auto;
+  cursor: default;
+  will-change: transform, opacity;
+  outline: none;
+  transition:
+    background-color 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out);
+}
+
+.chipIcon {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  transition: color 0.35s;
+}
+
+.chipIcon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.chip:hover,
+.chip:focus {
+  background: var(--accent);
+  box-shadow: 0 12px 26px -10px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.chip:hover .chipIcon,
+.chip:focus .chipIcon {
+  color: #fff;
+}
+
+/* label tooltip */
+.chipText {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.618rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 0.85rem;
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 16px 30px -14px rgba(80, 20, 60, 0.35);
+  white-space: nowrap;
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, 6px) scale(0.96);
+  pointer-events: none;
+  transition:
+    opacity 0.3s var(--ease-out),
+    transform 0.45s var(--ease-out);
+}
+
+.chip:hover .chipText,
+.chip:focus .chipText {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.chipName {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--kmb-ink);
+}
+
+.chipBenefit {
+  font-size: 0.7rem;
+  line-height: 1.3;
+  color: var(--kmb-ink-soft);
+}
+
+/* ---------------- Info column ---------------- */
+
+.info {
+  position: relative;
+  z-index: 2;
+  width: 100%; /* needed: the size-contained body below has no intrinsic width */
+  min-width: 0;
+  max-width: 30rem;
+}
+
+/* the panel width (not the screen) decides whether Buy now fits beside Add to cart */
+.infoBody {
+  container-type: inline-size;
+}
+
+@container (max-width: 26rem) {
+  .buyRow {
+    flex-wrap: wrap;
+  }
+  .buyRow .buyNow {
+    width: 100%;
+    justify-content: center;
+    padding-top: var(--sp-2);
+  }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.info[data-inview="true"] .reveal {
+  animation: reveal 0.9s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.title {
+  font-family: var(--font-display), serif;
+  font-weight: 400;
+  font-size: clamp(2.618rem, 4.4vw, 4.236rem);
+  line-height: 1;
+  letter-spacing: -0.012em;
+  margin-bottom: var(--sp-3);
+}
+
+.mood {
+  font-family: var(--font-script), cursive;
+  font-size: clamp(1.272rem, 1.75vw, 1.618rem);
+  line-height: 1.3;
+  color: var(--kmb-pink);
+  margin-bottom: var(--sp-4);
+}
+
+.notes {
+  margin-bottom: var(--sp-6);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--kmb-ink-soft);
+}
+
+.label {
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--kmb-ink-soft);
+}
+
+.description {
+  font-size: var(--fs-sm);
+  line-height: 1.75;
+  color: rgba(27, 18, 24, 0.62);
+}
+
+.descClamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.readMore {
+  margin-top: var(--sp-2);
+  padding: 0.15rem 0;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat;
+  transition:
+    background-size 0.5s var(--ease-out),
+    color 0.6s;
+}
+
+.readMore:hover {
+  background-size: 35% 1px;
+}
+
+/* price + size | claim icons, framed by two hairlines */
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+  padding: var(--sp-5) 0;
+  border-top: 1px solid var(--kmb-line);
+  border-bottom: 1px solid var(--kmb-line);
+}
+
+.price {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.priceValue {
+  font-family: var(--font-display), serif;
+  font-size: var(--fs-lg);
+  line-height: 1;
+}
+
+.currency {
+  margin-right: 0.12em;
+  font-family: var(--font-body), sans-serif;
+  font-size: 0.55em;
+  font-weight: 400;
+  vertical-align: 0.6em;
+}
+
+.priceNote {
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--kmb-ink-soft);
+  white-space: nowrap;
+}
+
+.claims {
+  list-style: none;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.claim {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  border: 1px solid var(--kmb-line);
+  background: rgba(255, 255, 255, 0.5);
+  cursor: default;
+  outline: none;
+  transition:
+    background-color 0.35s var(--ease-out),
+    border-color 0.35s,
+    transform 0.4s var(--ease-out);
+}
+
+.claimIcon {
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--accent);
+  transition: color 0.35s;
+}
+
+.claim:hover,
+.claim:focus {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.claim:hover .claimIcon,
+.claim:focus .claimIcon {
+  color: #fff;
+}
+
+/* tooltips sit above, anchored to the icon's right edge so they never clip off-screen */
+.claimTip {
+  position: absolute;
+  bottom: calc(100% + 0.618rem);
+  right: 0;
+  white-space: nowrap;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.382rem;
+  background: var(--kmb-ink);
+  color: var(--kmb-cream);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    transform 0.4s var(--ease-out);
+}
+
+.claim:hover .claimTip,
+.claim:focus .claimTip {
+  opacity: 1;
+  transform: none;
+}
+
+/* scent switcher */
+.scent {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: var(--sp-6) 0;
+}
+
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.dot {
+  position: relative;
+  width: 1.618rem;
+  height: 1.618rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--dot-b), var(--dot-a));
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(60, 20, 50, 0.18);
+  outline: 1.5px solid transparent;
+  outline-offset: 3px;
+  transition:
+    transform 0.4s var(--ease-out),
+    outline-color 0.3s;
+}
+
+.dot:hover {
+  transform: scale(1.12);
+}
+
+.dot[data-active="true"] {
+  outline-color: var(--dot-a);
+}
+
+.dotTip {
+  position: absolute;
+  bottom: calc(100% + 0.618rem);
+  left: 50%;
+  white-space: nowrap;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.382rem;
+  background: var(--kmb-ink);
+  color: var(--kmb-cream);
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    transform 0.4s var(--ease-out);
+}
+
+@media (hover: hover) {
+  .dot:hover .dotTip {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* quantity + add to cart */
+.buyRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.buyRow .addBtn {
+  flex: 1;
+  min-width: 0;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding-left: var(--sp-3);
+}
+
+.qty {
+  display: inline-flex;
+  align-items: center;
+  height: 3.375rem; /* matches the Add to cart pill */
+  gap: 0.25rem;
+  padding: 0 0.382rem;
+  border-radius: 999px;
+  border: 1px solid rgba(27, 18, 24, 0.16);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.qty button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  transition:
+    background-color 0.3s,
+    transform 0.3s var(--ease-out),
+    opacity 0.3s;
+}
+
+.qty button svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.qty button:hover:not(:disabled) {
+  background: #fff;
+}
+
+.qty button:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+.qty button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.qtyValue {
+  display: inline-block;
+  width: 1.6rem;
+  height: 1.4em;
+  overflow: hidden;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.qtyRoll {
+  display: inline-block;
+  animation: qtyUp 0.45s var(--ease-out);
+}
+
+.qtyRoll[data-dir="-1"] {
+  animation-name: qtyDown;
+}
+
+@keyframes qtyUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+@keyframes qtyDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+
+/* buy now: quiet text link with a drawing underline */
+.buyRow .buyNow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: linear-gradient(currentColor, currentColor) right bottom / 0% 1px no-repeat;
+  transition:
+    color 0.35s,
+    background-size 0.5s var(--ease-out);
+}
+
+.buyNow svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 0.5s var(--ease-out);
+}
+
+.buyRow .buyNow:hover {
+  color: var(--accent);
+  background-size: 100% 1px;
+  background-position: left bottom;
+}
+
+.buyNow:hover svg {
+  transform: translateX(4px);
+}
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+
+@media (min-width: 1024px) and (max-height: 800px) {
+  .section {
+    padding-bottom: var(--sp-4);
+  }
+  .stage {
+    height: calc(100svh - var(--nav-h) - var(--sp-4));
+  }
+  .title {
+    font-size: clamp(2.618rem, 3.6vw, 3.4rem);
+  }
+  .title {
+    margin-bottom: var(--sp-2);
+  }
+  .mood {
+    margin-bottom: var(--sp-3);
+  }
+  .notes {
+    margin-bottom: var(--sp-4);
+  }
+  .meta {
+    margin-top: var(--sp-5);
+    padding: var(--sp-4) 0;
+  }
+  .price {
+    gap: var(--sp-1);
+  }
+  .scent {
+    margin: var(--sp-5) 0;
+  }
+  .dots {
+    gap: 0.75rem;
+  }
+}
+
+/* iPad portrait + mobile: tube docks on top, details below */
+@media (max-width: 1023px) {
+  .section {
+    display: block;
+    padding-bottom: var(--sp-6);
+  }
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-3);
+  }
+  .stage {
+    height: 52svh;
+    min-height: 22rem;
+  }
+  .info {
+    max-width: 40rem;
+    margin: 0 auto;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .stage {
+    height: 50svh;
+  }
+}
+
+@media (max-width: 767px) {
+  .priceNote {
+    white-space: normal;
+  }
+  .stage {
+    height: 48svh;
+    min-height: 20rem;
+  }
+  .chip {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .chipIcon svg {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+  .title {
+    font-size: clamp(2.2rem, 10vw, 2.9rem);
+  }
+  .mood {
+    font-size: 1.272rem;
+  }
+}
+
+/* phones in landscape */
+@media (max-width: 1023px) and (orientation: landscape) and (max-height: 560px) {
+  .stage {
+    height: 80svh;
+  }
+}

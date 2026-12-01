@@ -1,4 +1,4 @@
-import Hero from "@/components/Hero/Hero";
+import HomeClient from "@/components/HomeClient";
 import Navbar from "@/components/Navbar/Navbar";
 
 export default function Home() {
@@ -6,7 +6,7 @@ export default function Home() {
     <>
       <Navbar />
       <main>
-        <Hero />
+        <HomeClient />
       </main>
     </>
   );

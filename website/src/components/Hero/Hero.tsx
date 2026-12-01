@@ -6,6 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { heroProducts } from "@/data/products";
 import ProductStage, { type OrbitState } from "./ProductStage";
 import RippleCanvas from "./RippleCanvas";
+import AddToCartButton from "@/components/AddToCart/AddToCart";
 import styles from "./Hero.module.css";
 
 const AUTOPLAY_MS = 7000;
@@ -16,55 +17,6 @@ function subscribeReducedMotion(cb: () => void) {
   return () => mq.removeEventListener("change", cb);
 }
 const getReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function BagIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.bagIcon}>
-      <path d="M5.5 8.5h13l-1.1 11.2a1 1 0 0 1-1 .9H7.6a1 1 0 0 1-1-.9L5.5 8.5Z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-      <path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.checkIcon}>
-      <path d="M6 12.5l4 4 8-9" pathLength={1} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-/* No cart yet — plays a confirmation micro-interaction only. Wire real cart logic into onAdd later. */
-function AddToCartButton({ name }: { name: string }) {
-  const [added, setAdded] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  const onAdd = () => {
-    setAdded(true);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setAdded(false), 2200);
-  };
-
-  return (
-    <>
-      <button type="button" className={styles.ctaPrimary} data-added={added} onClick={onAdd}>
-        <span className={styles.ctaFill} aria-hidden="true" />
-        <span className={styles.ctaLabel}>
-          <span>Add to cart</span>
-          <span aria-hidden="true">Added</span>
-        </span>
-        <span className={styles.ctaIcon} aria-hidden="true">
-          <BagIcon />
-          <CheckIcon />
-        </span>
-      </button>
-      <span className="sr-only" aria-live="polite">
-        {added ? `${name} added to cart` : ""}
-      </span>
-    </>
-  );
-}
 
 function Arrow({ flip }: { flip?: boolean }) {
   return (
@@ -81,10 +33,17 @@ function Arrow({ flip }: { flip?: boolean }) {
   );
 }
 
-export default function Hero() {
-  const [index, setIndex] = useState(0);
+type HeroProps = {
+  /** active product, shared with the detail section */
+  index: number;
+  onIndexChange: (index: number) => void;
+};
+
+export default function Hero({ index, onIndexChange }: HeroProps) {
+  const setIndex = onIndexChange;
   const [stagePaused, setStagePaused] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => false);
 
   const sectionRef = useRef<HTMLElement>(null);
@@ -156,7 +115,7 @@ export default function Hero() {
         .to(orbit.current, { spin: `+=${0.9 * d}`, duration: 0.6, ease: "power2.in" }, 0)
         .to(watermarkRef.current, { xPercent: -8 * d, opacity: 0, duration: 0.6 }, 0);
     },
-    [index, total, reducedMotion],
+    [index, total, reducedMotion, setIndex],
   );
 
   const next = useCallback(() => go(index + 1, 1), [go, index]);
@@ -181,6 +140,14 @@ export default function Hero() {
     const onVis = () => setHidden(document.hidden);
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  /* ---------- pause autoplay once the page is scrolled (product is flying to the detail section) ---------- */
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   /* ---------- pointer: parallax + swipe ---------- */
@@ -214,7 +181,7 @@ export default function Hero() {
   };
 
   const autoplay = !reducedMotion;
-  const paused = stagePaused || hidden;
+  const paused = stagePaused || hidden || scrolled;
 
   const sectionStyle = {
     "--accent": product.theme.accent,
